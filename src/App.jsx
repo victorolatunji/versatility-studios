@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionValueEvent, useDragControls, useInView, animate, LayoutGroup } from 'framer-motion'
-import { BOOK, book, PHONE, PHONE_LABEL, EMAIL, IG, MAPS, MAP_EMBED, OPEN, CLOSE, STAFF, ROLE, NEEDS, MENU, CAT_NEED, SHOTS, REVIEWS, REVIEW_LINK, DEALS, FAQ } from './data.js'
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionValueEvent, useDragControls, useInView, animate, LayoutGroup, useReducedMotion, useVelocity, useAnimationFrame } from 'framer-motion'
+import { HERO, BOOK, book, PHONE, PHONE_LABEL, EMAIL, IG, MAPS, MAP_EMBED, OPEN, CLOSE, STAFF, ROLE, NEEDS, MENU, CAT_NEED, SHOTS, REVIEWS, REVIEW_LINK, DEALS, FAQ } from './data.js'
 
 const ease = [0.22, 1, 0.36, 1]
 const spring = { type: 'spring', stiffness: 380, damping: 32 }
@@ -18,7 +18,12 @@ function useScrollLock(on) {
     const y = window.scrollY, b = document.body.style
     const prev = { position: b.position, top: b.top, width: b.width }
     b.position = 'fixed'; b.top = `-${y}px`; b.width = '100%'
-    return () => { b.position = prev.position; b.top = prev.top; b.width = prev.width; window.scrollTo(0, y) }
+    return () => {
+      b.position = prev.position; b.top = prev.top; b.width = prev.width
+      // jump straight back to where the visitor was (no smooth-scroll from the top)
+      const h = document.documentElement.style, sb = h.scrollBehavior
+      h.scrollBehavior = 'auto'; window.scrollTo(0, y); h.scrollBehavior = sb
+    }
   }, [on])
 }
 
@@ -30,12 +35,12 @@ function useToronto() {
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday').replace('.', ''))
   const hr = (+g('hour') % 24) + +g('minute') / 60
   const open = hr >= OPEN && hr < CLOSE
-  const dur = (h) => { const m = Math.max(1, Math.round(h * 60)); if (m < 60) return `${m} min`; const r = Math.round(h); return `${r} hr${r > 1 ? 's' : ''}` }
+  const dur = (h) => { const m = Math.max(1, Math.round(h * 60)); return m < 60 ? `${m}m` : `${Math.round(h)}h` }
   let label, tone
-  if (open && CLOSE - hr > 2) { label = `Open · until ${fmt(CLOSE)}`; tone = 'open' }
+  if (open && CLOSE - hr > 2) { label = `Open til ${fmt(CLOSE)}`; tone = 'open' }
   else if (open) { label = `Closes in ${dur(CLOSE - hr)}`; tone = 'closing' }
   else if (hr < OPEN && OPEN - hr <= 2) { label = `Opens in ${dur(OPEN - hr)}`; tone = 'soon' }
-  else { label = hr < OPEN ? `Closed · opens ${fmt(OPEN)}` : `Closed · opens ${fmt(OPEN)} tomorrow`; tone = 'closed' }
+  else { label = `Opens ${fmt(OPEN)}`; tone = 'closed' }
   return { day, open, label, tone }
 }
 
@@ -86,9 +91,20 @@ function CountUp({ to, decimals = 0, suffix = '' }) {
   return <span ref={ref}>{v.toFixed(decimals)}{suffix}</span>
 }
 
-const Scissors = () => (
-  <svg className="sep" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" /></svg>
+/* hair tools for the scrolling bands, each with its own small motion (.tool-* in styles.css) */
+const Tool = ({ k, children }) => (
+  <svg className={'tool tool-' + k} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 )
+const SCISSORS = <Tool k="scissors"><g className="b1"><circle cx="6" cy="18" r="2.6" /><path d="M8 16 20 4" /></g><g className="b2"><circle cx="6" cy="6" r="2.6" /><path d="M8 8l12 12" /></g></Tool>
+const OTHER_TOOLS = [
+  <Tool k="clippers"><path d="M7 7h10v14H7z" /><path d="M6 4h12v3H6z" /><path d="M8 4V2M10.7 4V2M13.3 4V2M16 4V2" /><path d="M12 11v4" /></Tool>,
+  <Tool k="comb"><path d="M3 7h18v4H3z" /><path d="M5 11v7M8 11v7M11 11v7M14 11v7M17 11v7M20 11v5" /></Tool>,
+  <Tool k="razor"><path d="M2 10h12v5H4l-2-2z" /><path d="M14 11l8-4v3l-8 4z" /></Tool>,
+  <Tool k="brush"><path d="M6 2h12v11H6z" /><path d="M9.5 5.5v.01M12 5.5v.01M14.5 5.5v.01M9.5 9v.01M12 9v.01M14.5 9v.01" strokeWidth="2.6" /><path d="M10 13h4v9h-4z" /></Tool>,
+  <Tool k="spray"><path d="M8 11h8v10H8z" /><path d="M10 11V8h4v3" /><path d="M9 8V4h6l2 2" /><path d="M20 4v.01M22 2.5v.01M22 6v.01" /></Tool>,
+]
+// scissors between every word, with another tool every second gap
+const toolAt = (i) => (i % 2 === 0 ? SCISSORS : OTHER_TOOLS[(i / 2 | 0) % OTHER_TOOLS.length])
 
 const Icon = ({ d, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -108,6 +124,12 @@ const I = {
 }
 
 /* ---------- overlays ---------- */
+// after an overlay closes (and the page is unlocked), glide to a section
+const goTo = (hash) => requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  history.replaceState(null, '', hash)
+}))
+
 function Sheet({ open, onClose, label, children }) {
   const controls = useDragControls()
   useScrollLock(open)
@@ -183,14 +205,21 @@ function Drawer({ open, onClose, status }) {
             <span className={'status ' + status.tone}><i />{status.label}</span>
             <button className="ib" onClick={onClose} aria-label="Close menu"><Icon d={<path d="M6 6l12 12M18 6 6 18" />} /></button>
           </div>
-          <motion.div className="dgrid2" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } } }}>
-            <motion.div variants={{ h: { opacity: 0, y: 16, scale: 0.97 }, s: { opacity: 1, y: 0, scale: 1 } }} className="dcard book">
-              <BookLink className="dcard-in" onDone={onClose}><Icon d={I.cal} /><b>Book an appointment</b><span>Pick your stylist and time</span></BookLink>
+          <motion.div className="dgrid2" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.035, delayChildren: 0.05 } } }}>
+            <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0, transition: { duration: 0.4, ease } } }} className="dcard book">
+              <BookLink className="dcard-in" onDone={onClose}>
+                <span className="dk"><Icon size={16} d={I.cal} />Online booking</span>
+                <b>Book an appointment</b>
+                <span className="ds">Pick your stylist and time</span>
+                <span className="darr" aria-hidden="true"><Icon size={20} d={<path d="M5 12h14M13 6l6 6-6 6" />} /></span>
+              </BookLink>
             </motion.div>
-            {cards.map(([h, l, s, ic]) => (
-              <motion.a key={l} href={h} className="dcard" onClick={h.startsWith('#') ? onClose : undefined}
-                variants={{ h: { opacity: 0, y: 16, scale: 0.97 }, s: { opacity: 1, y: 0, scale: 1 } }} whileTap={{ scale: 0.96 }}>
-                <Icon d={ic} /><b>{l}</b><span>{s}</span>
+            {cards.map(([h, l, s, ic], i) => (
+              <motion.a key={l} href={h} className="dcard" onClick={h.startsWith('#') ? (e) => { e.preventDefault(); onClose(); goTo(h) } : undefined}
+                target={h.startsWith('#') ? undefined : '_blank'} rel={h.startsWith('#') ? undefined : 'noopener'}
+                variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0, transition: { duration: 0.4, ease } } }} whileTap={{ scale: 0.98 }}>
+                <span className="dtop"><Icon size={20} d={ic} /><span className="dn">{String(i + 1).padStart(2, '0')}</span></span>
+                <b>{l}</b><span className="ds">{s}</span>
               </motion.a>
             ))}
           </motion.div>
@@ -226,14 +255,47 @@ function Hero({ deal }) {
   const ghostY = useTransform(scrollYProgress, [0, 1], ['0%', '-40%'])
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
   const lines = ['Where versatility', 'meets precision']
+  const reduce = useReducedMotion()
+  const [i, setI] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const MS = 5500
+  useEffect(() => { const v = () => setHidden(document.hidden); document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v) }, [])
+  // only move on once the next photo is fully downloaded and decoded, so a slide never shows half-loaded
+  const ready = useRef(new Set([0]))
+  useEffect(() => {
+    const n = (i + 1) % HERO.length
+    if (ready.current.has(n)) return
+    const img = new Image(); img.src = HERO[n][0]
+    img.decode().then(() => ready.current.add(n)).catch(() => {})
+  }, [i])
+  useEffect(() => {
+    if (reduce || hidden || HERO.length < 2) return
+    const t = setInterval(() => { const n = (i + 1) % HERO.length; if (ready.current.has(n)) setI(n) }, MS)
+    return () => clearInterval(t)
+  }, [i, reduce, hidden])
   return (
     <section className="hero" id="top" ref={ref}>
-      <motion.img src="img/hero.jpg" alt="Inside Versatility Studios, 88 Centre St N, Oshawa" style={{ y: imgY }} initial={{ scale: 1.18 }} animate={{ scale: 1.06 }} transition={{ duration: 2.6, ease }} />
+      {/* photos are never scaled, so they stay pixel-sharp; each new one wipes in over the last */}
+      <motion.div className="slides" style={{ y: imgY }}>
+        <AnimatePresence initial={false}>
+          <motion.img key={HERO[i][0]} src={HERO[i][0]} alt={HERO[i][1]} style={{ objectPosition: HERO[i][2] || 'center' }}
+            fetchPriority={i === 0 ? 'high' : undefined} decoding="async" draggable="false"
+            initial={reduce ? { opacity: 0 } : { clipPath: 'inset(0% 0% 0% 100%)' }}
+            animate={reduce ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ opacity: 0, transition: { delay: 1.1, duration: 0.01 } }}
+            transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }} />
+        </AnimatePresence>
+      </motion.div>
       <div className="shade" />
       <motion.div className="in" style={{ opacity: fade }}>
         <motion.svg className="ghost" aria-hidden="true" viewBox="0 0 1000 190" preserveAspectRatio="xMinYMid meet" style={{ y: ghostY }} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease }}>
           <text x="2" y="172" textLength="996" lengthAdjust="spacingAndGlyphs">VRSTLY</text>
         </motion.svg>
+        {HERO.length > 1 && (
+          <div className="dots" role="group" aria-label="Studio photos">
+            {HERO.map((h, n) => <button key={h[0]} className={'dot' + (n === i ? ' on' : '')} onClick={() => setI(n)} aria-label={`Photo ${n + 1}: ${h[1]}`} aria-current={n === i} />)}
+          </div>
+        )}
         <motion.span className="pill" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.6, ease }}>
           {deal ? `Today: ${deal[2]} · from $${deal[4]}` : 'Haircuts from $30 · Locs and braids too'}
         </motion.span>
@@ -257,12 +319,31 @@ function Hero({ deal }) {
   )
 }
 
-function Marquee({ items, gold }) {
+const wrap = (min, max, v) => { const r = max - min; return ((((v - min) % r) + r) % r) + min }
+
+/* drifts on its own; scrolling the page speeds it up and flips its direction */
+function Marquee({ items, soft, dir = 1, speed = 2 }) {
+  const reduce = useReducedMotion()
+  const base = useMotionValue(0)
+  const { scrollY } = useScroll()
+  const vel = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 })
+  const boost = useTransform(vel, [-1500, 0, 1500], [-3, 0, 3], { clamp: true })
+  const x = useTransform(base, (v) => `${wrap(-50, 0, v)}%`)
+  const d = useRef(dir)
+  const el = useRef(null)
+  const inView = useInView(el, { margin: '100px 0px' })
+  useAnimationFrame((t, delta) => {
+    if (reduce || !inView) return
+    const b = boost.get()
+    if (b < 0) d.current = -dir; else if (b > 0) d.current = dir
+    const step = d.current * speed * (Math.min(delta, 64) / 1000)
+    base.set(base.get() + step + step * Math.abs(b))
+  })
   return (
-    <div className={'marq' + (gold ? ' gold' : '')} aria-hidden="true">
-      <div className="track">
-        {[0, 1].map((k) => <div className="set" key={k}>{items.map((t) => <span key={t + k}>{t}<Scissors /></span>)}</div>)}
-      </div>
+    <div ref={el} className={'marq' + (soft ? ' soft' : '')} aria-hidden="true">
+      <motion.div className="track" style={{ x }}>
+        {[0, 1].map((k) => <div className="set" key={k}>{items.map((t, i) => <span key={t + k}>{t}{toolAt(i)}</span>)}</div>)}
+      </motion.div>
     </div>
   )
 }
@@ -436,14 +517,15 @@ function Lookbook() {
   return (
     <section className="band" id="work">
       <div className="row"><Title kick="Fresh from the chair">The work</Title><a href={IG} className="iglink">Instagram ↗</a></div>
-      <div className="rail">
+      {/* the whole row reveals together (photos further right are never left hidden) */}
+      <motion.div className="rail" initial="h" whileInView="s" viewport={{ once: true, amount: 0.2 }} variants={{ s: { transition: { staggerChildren: 0.06 } } }}>
         {SHOTS.map(([src, alt], i) => (
-          <motion.button key={src} className={'shot' + (i > 3 ? ' wide' : '')} onClick={() => setOpen(i)} aria-label={'Open photo: ' + alt}
-            initial={{ clipPath: 'inset(12% 12% 12% 12%)', opacity: 0 }} whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.9, ease }} whileTap={{ scale: 0.97 }}>
-            <img src={src} alt={`${alt}, Versatility Studios, Oshawa`} loading="lazy" decoding="async" />
+          <motion.button key={src} className="shot" onClick={() => setOpen(i)} aria-label={'Open photo: ' + alt}
+            variants={{ h: { opacity: 0, y: 18 }, s: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }} whileTap={{ scale: 0.98 }}>
+            <img src={src} alt={`${alt}, Versatility Studios, Oshawa`} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" width="800" height="1000" />
           </motion.button>
         ))}
-      </div>
+      </motion.div>
       <AnimatePresence>
         {open !== null && (
           <motion.div className="lightbox" onClick={() => setOpen(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -586,7 +668,7 @@ export default function App() {
         <Menu onService={setService} />
         <Deals day={status.day} />
         <Lookbook />
-        <Marquee gold items={['88 Centre St N', 'Oshawa', 'Open daily 10am to 8pm', 'Book online', 'Rated 5.0 stars on Google']} />
+        <Marquee soft dir={-1} items={['88 Centre St N', 'Oshawa', 'Open daily 10am to 8pm', 'Book online', 'Rated 5.0 stars on Google']} />
         <Reviews />
         <Visit status={status} />
         <Faq />
@@ -594,7 +676,7 @@ export default function App() {
       <footer className="foot">
         <img src="img/logo.webp" alt="VRSTLY Studio" className="logo" />
         <p>88 Centre St N, Oshawa, ON L1G 4B6<br />{PHONE_LABEL} · {EMAIL}<br /><a href={IG}>Instagram</a></p>
-        <p className="small">© 2026 Versatility Studios. Website by VAO.</p>
+        <p className="small">© 2026 Versatility Studios. Site by <a href="mailto:victorolatunji@vaolabs.dev">VAO</a></p>
       </footer>
       <Dock hidden={!!(person || service || menu || booking)} />
 
@@ -620,7 +702,7 @@ export default function App() {
             {doers.length > 0 && (<>
               <p className="muted small">Book with:</p>
               <div className="whos">{doers.map((s) => (
-                <motion.div key={s.name} whileTap={{ scale: 0.94 }}><BookLink className="who" url={book(s.links[0]?.[1])}><Avatar s={s} size={56} /><span>{s.name}</span></BookLink></motion.div>
+                <motion.div key={s.name} whileTap={{ scale: 0.94 }}><BookLink className="who" url={book(s.links[0]?.[1])}><Avatar s={s} size={56} /><span className="wn" title={s.name}>{s.name}</span></BookLink></motion.div>
               ))}</div>
             </>)}
             <BookLink className="btn full" url={book(service[5])}>{service[5] ? 'Book this consultation' : 'Book now'}</BookLink>

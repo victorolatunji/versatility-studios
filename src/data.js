@@ -48,13 +48,28 @@ export const MENU = {
 }
 export const CAT_NEED = { Haircuts: 'cut', 'Add-ons': null, Locs: 'braids', Braids: 'braids', Consults: null }
 
+// Hero slideshow: real in-shop ambiance photos only (no stock). [src, alt, focus point]
+export const HERO = [
+  ['img/shop-1.jpg', 'Inside Versatility Studios at 88 Centre St N, Oshawa', 'center'],
+  ['img/shop-3.jpg', 'Client in the chair at Versatility Studios', 'center 60%'],
+  ['img/shop-4.jpg', 'A barber at work under the ring lights at Versatility Studios', '55% 35%'],
+  ['img/shop-2.jpg', 'The Versatility Studios team in the shop', 'center 40%'],
+  ['img/shop-6.jpg', 'A barber at work by the window at Versatility Studios', 'center 40%'],
+  ['img/shop-5.jpg', 'Styling a curly cut at Versatility Studios', '35% center'],
+]
+
 export const SHOTS = [
-  ['img/g1.jpg', 'Stitch braids with a sharp lineup'],
-  ['img/g2.jpg', 'Curly top with a taper fade'],
-  ['img/g3.jpg', 'Clean low fade'],
-  ['img/g4.jpg', 'Textured crop with a full beard'],
-  ['img/g6.jpg', 'In the chair at the studio'],
-  ['img/g5.jpg', 'Fresh cut at the station'],
+  ['img/work-01.jpg', 'Curly top with a low taper'],
+  ['img/work-02.jpg', 'Cornrows with a sharp lineup'],
+  ['img/work-03.jpg', 'Textured curly fringe with a full beard'],
+  ['img/work-04.jpg', 'Stitch braids'],
+  ['img/work-05.jpg', 'Curly top with a fresh lineup'],
+  ['img/work-06.jpg', 'Two-strand twists'],
+  ['img/work-07.jpg', 'Clean taper with a sharp lineup'],
+  ['img/work-08.jpg', 'Long braids with clean parts'],
+  ['img/work-09.jpg', 'Textured crop with a taper fade'],
+  ['img/work-10.jpg', 'Box braids with sharp parts'],
+  ['img/w2.jpg', 'Curly top with a sharp taper'],
 ]
 
 // Summaries of the Google reviews shown on versatilitystudios.ca, not quotes
