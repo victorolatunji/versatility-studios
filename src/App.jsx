@@ -44,7 +44,7 @@ function BookLink({ url = BOOK, children, className, onDone }) {
   const { openBooking } = useUI()
   return (
     <a href={url} target="_blank" rel="noopener" className={className}
-      onClick={(e) => { if (CAN_EMBED) { e.preventDefault(); openBooking(url) } onDone?.() }}>{children}</a>
+      onClick={(e) => { window.gtag?.('event', 'book_click', { link_url: url }); if (CAN_EMBED) { e.preventDefault(); openBooking(url) } onDone?.() }}>{children}</a>
   )
 }
 

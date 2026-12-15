@@ -9,15 +9,14 @@ export const MAPS = 'https://www.google.com/maps/dir/?api=1&destination=88+Centr
 export const MAP_EMBED = 'https://www.google.com/maps?q=88+Centre+St+N,+Oshawa,+ON+L1G+4B6&z=16&output=embed'
 export const OPEN = 10
 export const CLOSE = 20
-// TODO: swap for the short review link from Google Business Profile
-// (Home > "Ask for reviews" > copy link). Until then this opens the shop's Google listing.
-export const REVIEW_LINK = 'https://www.google.com/maps/search/?api=1&query=Versatility+Studios+88+Centre+St+N+Oshawa+ON'
+// Google review link from the Business Profile ("Ask for reviews").
+export const REVIEW_LINK = 'https://g.page/r/CbXLJPuJrL83EBM/review'
 export const book = (id) => (id ? `${BOOK}/${id}` : BOOK)
 
 // Roster and photos from the Square staff page. Booking IDs from the Square booking menu.
 export const STAFF = [
-  { name: 'Morenadoeshair', role: 'braider', photo: 'img/staff/morenadoeshair.jpg', from: '1 hr', good: ['braids', 'women'], links: [['Locs and braids', 'QS2IOOXPRIJBSWEVCJYHJ2CP'], ['Women’s services', 'D2ANCQYMKTYVD5YGZJX4DFL3']], note: 'Price depends on length, style and amount of hair. Deposits are non-refundable.' },
   { name: 'Dallaz', role: 'barber', photo: 'img/staff/dallaz.jpg', from: '25 min', good: ['cut'], links: [['Book Dallaz', '3IYDMIXA7WLUBWW3JCZ2G6Y6']] },
+  { name: 'Morenadoeshair', role: 'braider', photo: 'img/staff/morenadoeshair.jpg', from: '1 hr', good: ['braids', 'women'], links: [['Locs and braids', 'QS2IOOXPRIJBSWEVCJYHJ2CP'], ['Women’s services', 'D2ANCQYMKTYVD5YGZJX4DFL3']], note: 'Price depends on length, style and amount of hair. Deposits are non-refundable.' },
   { name: 'Clemz', handle: 'CutByClemz', role: 'barber', photo: 'img/staff/clemz.jpg', from: '25 min', good: ['cut'], links: [['Book Clemz', '35X3FHJFKPHRQVEWEBA67FS5']] },
   { name: 'AJ', role: 'barber', photo: 'img/staff/aj.jpg', from: '30 min', good: ['cut'], links: [['Book AJ', 'SENPSG4TNDFRUPTUNOF2CY54']] },
   { name: 'Whysoblendy', role: 'barber', photo: 'img/staff/whysoblendy.jpg', from: '30 min', good: ['cut'], links: [['Book Whysoblendy', 'YHP6QUNU43MQ3IDKFT4CL5QB']] },
