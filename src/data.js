@@ -9,6 +9,9 @@ export const MAPS = 'https://www.google.com/maps/dir/?api=1&destination=88+Centr
 export const MAP_EMBED = 'https://www.google.com/maps?q=88+Centre+St+N,+Oshawa,+ON+L1G+4B6&z=16&output=embed'
 export const OPEN = 10
 export const CLOSE = 20
+// TODO: swap for the short review link from Google Business Profile
+// (Home > "Ask for reviews" > copy link). Until then this opens the shop's Google listing.
+export const REVIEW_LINK = 'https://www.google.com/maps/search/?api=1&query=Versatility+Studios+88+Centre+St+N+Oshawa+ON'
 export const book = (id) => (id ? `${BOOK}/${id}` : BOOK)
 
 // Roster and photos from the Square staff page. Booking IDs from the Square booking menu.
@@ -23,8 +26,8 @@ export const STAFF = [
   { name: 'JD1Cutz', handle: 'JD', role: 'barber', photo: 'img/staff/jd1cutz.jpg', from: '25 min', good: ['cut'], links: [['Book JD', 'GMUOXTQ4ZBVZEBR542TRF5FE']] },
   { name: 'KSZBlendz', handle: 'KSZ', role: 'barber', photo: 'img/staff/kszblendz.jpg', from: '25 min', good: ['cut'], links: [['Book KSZ', 'MV75DYZP5CI4GCOSRZZ4OS52']] },
   { name: 'Aliya', role: 'braider', photo: 'img/staff/aliya.jpg', from: '1 hr', good: ['braids', 'women'], links: [['Women’s services', 'JSULEFAMO3ZNXAB66YQJAXWT'], ['Men’s services', 'O7WZYTF443KPQI4PHOMFJMYJ']] },
-  { name: 'Rhodidit', role: 'braider', from: '30 min', good: ['cut', 'braids', 'women'], links: [['Men’s services', 'HTLTBURCTYZGVQCQQU7U4DT2'], ['Women’s service · 5 hr · $180', 'X5XTHUCDIO3RQ57D5DJIRQUV']] },
-  { name: 'Aaliyah Morin', role: 'nails', good: ['nails'], links: [] },
+  { name: 'Rhodidit', role: 'braider', photo: 'img/staff/rhodidit.jpg', from: '30 min', good: ['cut', 'braids', 'women'], links: [['Men’s services', 'HTLTBURCTYZGVQCQQU7U4DT2'], ['Women’s service · 5 hr · $180', 'X5XTHUCDIO3RQ57D5DJIRQUV']] },
+  { name: 'Aaliyah Morin', role: 'nails', photo: 'img/staff/aaliyah.jpg', good: ['nails'], links: [] },
 ]
 export const ROLE = { barber: 'Barber', braider: 'Braider', nails: 'Nail technician' }
 

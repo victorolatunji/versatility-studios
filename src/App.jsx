@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionValueEvent, useDragControls, useInView, animate, LayoutGroup } from 'framer-motion'
-import { BOOK, book, PHONE, PHONE_LABEL, EMAIL, IG, MAPS, MAP_EMBED, OPEN, CLOSE, STAFF, ROLE, NEEDS, MENU, CAT_NEED, SHOTS, REVIEWS, DEALS, FAQ } from './data.js'
+import { BOOK, book, PHONE, PHONE_LABEL, EMAIL, IG, MAPS, MAP_EMBED, OPEN, CLOSE, STAFF, ROLE, NEEDS, MENU, CAT_NEED, SHOTS, REVIEWS, REVIEW_LINK, DEALS, FAQ } from './data.js'
 
 const ease = [0.22, 1, 0.36, 1]
 const spring = { type: 'spring', stiffness: 380, damping: 32 }
@@ -476,6 +476,7 @@ function Reviews() {
         {[0, 1].map((k) => <div className="rset" key={k}>{REVIEWS.map((r) => <div className="rv" key={r[0] + k}><div className="stars" aria-hidden="true">★★★★★</div><p>{r[1]}</p><b>{r[0]}</b></div>)}</div>)}
       </div></div>
       <p className="note">Summaries of Google reviews featured on the studio's site.</p>
+      <a className="btn gold revbtn" href={REVIEW_LINK} target="_blank" rel="noopener">Leave a review on Google</a>
     </section>
   )
 }
@@ -593,7 +594,7 @@ export default function App() {
       <footer className="foot">
         <img src="img/logo.webp" alt="VRSTLY Studio" className="logo" />
         <p>88 Centre St N, Oshawa, ON L1G 4B6<br />{PHONE_LABEL} · {EMAIL}<br /><a href={IG}>Instagram</a></p>
-        <p className="small">© 2026 Versatility Studios. Concept redesign by VAO.</p>
+        <p className="small">© 2026 Versatility Studios. Website by VAO.</p>
       </footer>
       <Dock hidden={!!(person || service || menu || booking)} />
 

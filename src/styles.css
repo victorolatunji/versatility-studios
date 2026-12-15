@@ -173,6 +173,7 @@ h3{font-size:18px}
 .lbx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;font-size:24px}
 
 .reviews{overflow:hidden}
+.revbtn{margin-top:16px}
 .revtop{display:flex;align-items:center;gap:14px;margin-bottom:18px}
 .revtop .n{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;font-size:56px;line-height:.9}
 .revtop .stars{font-size:18px}
