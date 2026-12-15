@@ -243,7 +243,7 @@ function Hero({ deal }) {
           ))}
         </h1>
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.6 }}>
-          Oshawa's home for clean fades, sharp lineups and cuts built around you. Barbers and braiders, one studio.
+          Downtown Oshawa's home for clean fades, sharp lineups, locs, braids and nails. Barbers, braiders and a nail tech, one studio.
         </motion.p>
         <motion.div className="rate" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
           <span className="stars" aria-hidden="true">★★★★★</span><span><b>5.0</b> · 200+ Google reviews</span>
@@ -343,7 +343,7 @@ function Team({ onPick }) {
                 layout initial={{ opacity: 0, scale: 0.9, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18 } }}
                 transition={{ layout: { duration: 0.45, ease }, opacity: { duration: 0.3, delay: 0.1 }, scale: { duration: 0.35, ease, delay: 0.1 }, y: { duration: 0.35, ease, delay: 0.1 } }}>
                 <span className="tphoto">
-                  {s.photo ? <img src={s.photo} alt={s.name} loading="lazy" decoding="async" width="360" height="360" /> : <span className="tab-ab">{s.name.includes(' ') ? s.name.split(' ').map((w) => w[0]).join('') : s.name.slice(0, 2).toUpperCase()}</span>}
+                  {s.photo ? <img src={s.photo} alt={`${s.name}, ${ROLE[s.role].toLowerCase()} at Versatility Studios, Oshawa`} loading="lazy" decoding="async" width="360" height="360" /> : <span className="tab-ab">{s.name.includes(' ') ? s.name.split(' ').map((w) => w[0]).join('') : s.name.slice(0, 2).toUpperCase()}</span>}
                 </span>
                 <span className="tt"><b>{s.name}</b><span>{ROLE[s.role]}{s.from ? ` · from ${s.from}` : ''}</span></span>
               </motion.button>
@@ -365,7 +365,7 @@ function Menu({ onService }) {
   const clear = () => { setQ(''); input.current?.focus() }
   return (
     <section className="band menu" id="menu">
-      <Title kick="The menu">Services and prices</Title>
+      <Title kick="The menu">Haircut, braid and loc prices</Title>
       <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); input.current?.blur() }}>
         <Icon size={18} d={<><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></>} />
         <label className="sr" htmlFor="q">Search services</label>
@@ -440,7 +440,7 @@ function Lookbook() {
         {SHOTS.map(([src, alt], i) => (
           <motion.button key={src} className={'shot' + (i > 3 ? ' wide' : '')} onClick={() => setOpen(i)} aria-label={'Open photo: ' + alt}
             initial={{ clipPath: 'inset(12% 12% 12% 12%)', opacity: 0 }} whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.9, ease }} whileTap={{ scale: 0.97 }}>
-            <img src={src} alt={alt} loading="lazy" decoding="async" />
+            <img src={src} alt={`${alt}, Versatility Studios, Oshawa`} loading="lazy" decoding="async" />
           </motion.button>
         ))}
       </div>
@@ -485,7 +485,7 @@ function Visit({ status }) {
   return (
     <section className="band-wide visit" id="visit">
       <div className="band">
-        <Title kick="Visit">88 Centre St N</Title>
+        <Title kick="Visit us in downtown Oshawa">88 Centre St N</Title>
         <div className="vgrid">
           <Reveal className="map">
             {CAN_EMBED ? <iframe title="Map to Versatility Studios" src={MAP_EMBED} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
